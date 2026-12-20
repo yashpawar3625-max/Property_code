@@ -22,6 +22,7 @@ import {
   ExternalLink,
   Instagram,
   Calendar,
+  Phone,
 } from 'lucide-react';
 import {
   buildWhatsAppPropertyMessage,
@@ -31,6 +32,7 @@ import {
   formatPropertyPrice,
   normalizeImageUrl,
   sanitizeExternalUrl,
+  sanitizeTelHref,
 } from '../utils/format';
 import { CodeBadge, CategoryBadge, StatusBadge } from './Badges';
 import PropertyPlaceholder from './PropertyPlaceholder';
@@ -437,6 +439,20 @@ export default function PropertyShareModal({ open, property, agencyName, onClose
                     )}
                   </div>
                 </div>
+              )}
+
+              {/* Inquiry Phone (public contact, separate from owner) */}
+              {property.inquiryPhone && (
+                <a
+                  href={sanitizeTelHref(property.inquiryPhone)}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-teal-50 border border-teal-200 px-3.5 py-2.5 text-teal-800 hover:bg-teal-100 transition"
+                >
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold">
+                    <Phone className="w-3.5 h-3.5 shrink-0" />
+                    For Inquiry
+                  </span>
+                  <span className="text-sm font-bold tabular-nums">{property.inquiryPhone}</span>
+                </a>
               )}
 
               {/* Privacy guarantee badge */}

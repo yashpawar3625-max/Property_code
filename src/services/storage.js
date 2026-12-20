@@ -242,6 +242,7 @@ export const storageService = {
           ownershipType: 'Freehold',
           ...(record.owner || {}),
         },
+        inquiryPhone: record.inquiryPhone || '',
         media: {
           photos: [],
           videos: [],

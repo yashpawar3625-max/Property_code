@@ -73,6 +73,7 @@ function createEmptyForm(defaultCity = 'Nashik') {
       brokerDetails: '',
       ownershipType: 'Freehold',
     },
+    inquiryPhone: '',
     media: {
       photos: [],
       videos: [],
@@ -153,6 +154,7 @@ export default function PropertyFormPage({ editCode = null }) {
           brokerDetails: existing.owner?.brokerDetails || '',
           ownershipType: existing.owner?.ownershipType || 'Freehold',
         },
+        inquiryPhone: existing.inquiryPhone || '',
         media: {
           photos: [...(existing.media?.photos || [])],
           videos: [...(existing.media?.videos || [])],
@@ -945,6 +947,24 @@ export default function PropertyFormPage({ editCode = null }) {
                 value={form.owner.brokerDetails}
                 onChange={(e) => setNested('owner', 'brokerDetails', e.target.value)}
                 placeholder="Direct owner, exclusive mandate, or co-broker details"
+                className={inputCls}
+              />
+            </Field>
+          </div>
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-slate-100">
+          <div className="max-w-sm">
+            <Field
+              label="Phone Number for Inquiry"
+              hint="Shown on the client property card & WhatsApp message (safe to share — separate from owner phone)."
+            >
+              <input
+                type="tel"
+                inputMode="tel"
+                value={form.inquiryPhone}
+                onChange={(e) => setForm((prev) => ({ ...prev, inquiryPhone: e.target.value }))}
+                placeholder="+91 98230 XXXXX"
                 className={inputCls}
               />
             </Field>

@@ -361,6 +361,12 @@ export function buildWhatsAppPropertyMessage(property, options = {}) {
     lines.push(`_${agencyName}_`);
   }
 
+  const inquiryPhone = String(property.inquiryPhone || '').trim();
+  if (inquiryPhone) {
+    lines.push('');
+    lines.push(`📞 *For Inquiry:* ${inquiryPhone}`);
+  }
+
   lines.push('');
   lines.push('Reply to this message to schedule a visit!');
 
