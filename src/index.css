@@ -21,7 +21,7 @@
   }
 
   html.dark body {
-    background-color: #020617;
+    background-color: #070d18;
     color: #f1f5f9;
   }
 
@@ -41,50 +41,115 @@
   }
 }
 
-/* Global Dark Mode Palette Overrides (works cleanly across every page & modal) */
+/* Global Dark Mode Layered Surface System (aligned across all pages & modals)
+ * Layer 0 (canvas):     #070d18
+ * Layer 1 (chrome/nav): #0b1220
+ * Layer 2 (cards):      #111827
+ * Layer 3 (inner tile): #182234
+ * Layer 4 (chip/hover): #1e293b
+ */
 @media screen {
-  html.dark .bg-white,
-  html.dark .bg-white\/95 {
-    background-color: #0f172a !important;
+  /* Layer 0: Outer app shell background */
+  html.dark .min-h-screen.bg-slate-50 {
+    background-color: #070d18 !important;
   }
 
+  /* Layer 1: Sticky mobile header & bottom nav bar */
+  html.dark header.bg-white\/95,
+  html.dark nav.bg-white\/95 {
+    background-color: rgba(11, 18, 32, 0.94) !important;
+    border-color: #1e293b !important;
+  }
+
+  /* Layer 1: Sidebar chrome */
+  html.dark aside > div.bg-slate-900 {
+    background-color: #0b1220 !important;
+    border-right: 1px solid #1e293b;
+  }
+
+  /* Layer 2: Primary cards, modals, table shells */
+  html.dark .bg-white {
+    background-color: #111827 !important;
+  }
+  html.dark .bg-white\/95 {
+    background-color: rgba(17, 24, 39, 0.95) !important;
+  }
+
+  /* Layer 3: Inner tiles, SpecTiles, table headers, modal footers, sub-panels */
   html.dark .bg-slate-50,
   html.dark .bg-slate-50\/50,
   html.dark .bg-slate-50\/60,
   html.dark .bg-slate-50\/80 {
-    background-color: #020617 !important;
+    background-color: #182234 !important;
   }
 
+  /* Layer 4: Chips, secondary pills, badges */
   html.dark .bg-slate-100,
   html.dark .bg-slate-100\/80 {
     background-color: #1e293b !important;
   }
-
-  /* Slightly differentiate dark cards inside the dark canvas */
-  html.dark main .bg-slate-900 {
-    background-color: #0f172a !important;
-    border: 1px solid #1e293b;
+  html.dark .bg-slate-200 {
+    background-color: #293548 !important;
   }
 
+  /* Hero section inside Dashboard */
+  html.dark main section.bg-slate-900 {
+    background: linear-gradient(135deg, #0f172a 0%, #102437 58%, #0c2b2e 100%) !important;
+    border: 1px solid #1e3345 !important;
+  }
+
+  /* Primary dark buttons & links inside cards (must stand out above Layer 2 cards) */
+  html.dark button.bg-slate-900,
+  html.dark a.bg-slate-900 {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid #334155 !important;
+  }
+  html.dark button.bg-slate-900:hover,
+  html.dark a.bg-slate-900:hover {
+    background-color: #2a3a50 !important;
+    border-color: #475569 !important;
+  }
+
+  /* Sale CodeBadge pills inside dark mode */
+  html.dark span.bg-slate-900.text-teal-300 {
+    background-color: #0d2f33 !important;
+    color: #5eead4 !important;
+    border-color: #115e59 !important;
+  }
+
+  /* Hover surfaces */
   html.dark .hover\:bg-slate-50:hover,
+  html.dark .hover\:bg-slate-50\/80:hover,
   html.dark .hover\:bg-slate-100:hover {
     background-color: #1e293b !important;
   }
+  html.dark .hover\:bg-slate-200:hover {
+    background-color: #334155 !important;
+  }
+  html.dark .hover\:text-slate-900:hover,
+  html.dark .hover\:text-slate-800:hover {
+    color: #f8fafc !important;
+  }
+  html.dark .hover\:text-slate-700:hover {
+    color: #e2e8f0 !important;
+  }
 
-  /* Borders */
+  /* Borders & dividers (including opacity variants) */
   html.dark .border-slate-100,
   html.dark .border-slate-200,
+  html.dark .border-slate-200\/60,
+  html.dark .border-slate-200\/80,
   html.dark .border-slate-300,
   html.dark .divide-slate-100 > :not(:first-child),
   html.dark .divide-slate-200 > :not(:first-child) {
     border-color: #1e293b !important;
   }
-
   html.dark .hover\:border-slate-300:hover {
     border-color: #334155 !important;
   }
 
-  /* Text colors */
+  /* Text hierarchy */
   html.dark .text-slate-900 {
     color: #f8fafc !important;
   }
@@ -98,7 +163,7 @@
     color: #94a3b8 !important;
   }
   html.dark .text-slate-500 {
-    color: #94a3b8 !important;
+    color: #8b9bb4 !important;
   }
 
   /* Inputs, selects, textareas */
@@ -109,14 +174,27 @@
     color: #f1f5f9 !important;
     border-color: #334155 !important;
   }
-
+  html.dark input:not([type='checkbox']):not([type='radio']):focus,
+  html.dark select:focus,
+  html.dark textarea:focus {
+    background-color: #0e1627 !important;
+    border-color: #14b8a6 !important;
+  }
   html.dark input::placeholder,
   html.dark textarea::placeholder {
     color: #64748b !important;
   }
 
-  /* Soft status & category badge tints in dark mode */
-  html.dark .bg-emerald-50 {
+  /* Keep shadows subtle on dark surfaces */
+  html.dark .shadow-xs,
+  html.dark .shadow-sm,
+  html.dark .shadow-md {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  }
+
+  /* Soft status, category & action tints in dark mode */
+  html.dark .bg-emerald-50,
+  html.dark .bg-emerald-50\/80 {
     background-color: rgba(16, 185, 129, 0.14) !important;
   }
   html.dark .text-emerald-700,
@@ -139,8 +217,12 @@
   html.dark .border-teal-200 {
     border-color: rgba(20, 184, 166, 0.35) !important;
   }
+  html.dark .hover\:bg-teal-100:hover {
+    background-color: rgba(20, 184, 166, 0.24) !important;
+  }
 
-  html.dark .bg-blue-50 {
+  html.dark .bg-blue-50,
+  html.dark .bg-blue-50\/80 {
     background-color: rgba(59, 130, 246, 0.14) !important;
   }
   html.dark .text-blue-700,
@@ -151,7 +233,8 @@
     border-color: rgba(59, 130, 246, 0.35) !important;
   }
 
-  html.dark .bg-rose-50 {
+  html.dark .bg-rose-50,
+  html.dark .bg-rose-50\/80 {
     background-color: rgba(244, 63, 94, 0.14) !important;
   }
   html.dark .text-rose-700,
@@ -161,6 +244,9 @@
   }
   html.dark .border-rose-200 {
     border-color: rgba(244, 63, 94, 0.35) !important;
+  }
+  html.dark .hover\:bg-rose-100:hover {
+    background-color: rgba(244, 63, 94, 0.24) !important;
   }
 
   html.dark .bg-indigo-50 {
@@ -173,7 +259,8 @@
     border-color: rgba(99, 102, 241, 0.35) !important;
   }
 
-  html.dark .bg-amber-50 {
+  html.dark .bg-amber-50,
+  html.dark .bg-amber-50\/80 {
     background-color: rgba(245, 158, 11, 0.14) !important;
   }
   html.dark .text-amber-700,
@@ -193,6 +280,17 @@
   }
   html.dark .border-pink-200 {
     border-color: rgba(236, 72, 153, 0.35) !important;
+  }
+  html.dark .hover\:bg-pink-100:hover {
+    background-color: rgba(236, 72, 153, 0.24) !important;
+  }
+
+  /* Dark-mode scrollbars */
+  html.dark ::-webkit-scrollbar-thumb {
+    background: #334155;
+  }
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background: #475569;
   }
 }
 
