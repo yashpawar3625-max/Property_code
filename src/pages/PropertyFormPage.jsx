@@ -26,6 +26,7 @@ import {
   compressImageFile,
   computePricePerSqFt,
   formatCurrency,
+  normalizeImageUrl,
 } from '../utils/format';
 
 function createEmptyForm(defaultCity = 'Nashik') {
@@ -241,8 +242,10 @@ export default function PropertyFormPage({ editCode = null }) {
   };
 
   const addPhotoByUrl = () => {
-    const url = photoUrlInput.trim();
-    if (!url) return;
+    const raw = photoUrlInput.trim();
+    if (!raw) return;
+    const url = normalizeImageUrl(raw);
+    const convertedDrive = url !== raw;
     setForm((prev) => ({
       ...prev,
       media: {
@@ -255,6 +258,9 @@ export default function PropertyFormPage({ editCode = null }) {
     }));
     setPhotoUrlInput('');
     setPhotoCaptionInput('');
+    if (convertedDrive) {
+      notify('Google Drive link converted to direct image preview.');
+    }
   };
 
   const handlePhotoUpload = async (e) => {
@@ -978,7 +984,7 @@ export default function PropertyFormPage({ editCode = null }) {
               type="text"
               value={photoUrlInput}
               onChange={(e) => setPhotoUrlInput(e.target.value)}
-              placeholder="Paste image URL (https://...)"
+              placeholder="Paste image or Google Drive link (https://...)"
               className={`${inputCls} md:col-span-5`}
             />
             <input

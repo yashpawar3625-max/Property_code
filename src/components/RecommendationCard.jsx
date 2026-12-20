@@ -2,11 +2,11 @@ import React from 'react';
 import { MapPin, Maximize2, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CodeBadge, MatchScoreBadge } from './Badges';
 import PropertyPlaceholder from './PropertyPlaceholder';
-import { formatPropertyPrice, getAreaLabel } from '../utils/format';
+import { formatPropertyPrice, getAreaLabel, normalizeImageUrl } from '../utils/format';
 
 export default function RecommendationCard({ match, onOpen }) {
   const { property, score, reasons = [] } = match;
-  const coverPhoto = property.media?.photos?.[0]?.url;
+  const coverPhoto = normalizeImageUrl(property.media?.photos?.[0]?.url);
 
   return (
     <div className="group bg-white rounded-2xl border border-slate-200 hover:border-teal-300 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col">

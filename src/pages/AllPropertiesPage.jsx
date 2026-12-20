@@ -26,6 +26,7 @@ import {
   getAreaLabel,
   getPrimaryArea,
   getPrimaryNumericPrice,
+  normalizeImageUrl,
 } from '../utils/format';
 
 export default function AllPropertiesPage() {
@@ -443,7 +444,7 @@ export default function AllPropertiesPage() {
         /* Card Grid View */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((p) => {
-            const cover = p.media?.photos?.[0]?.url;
+            const cover = normalizeImageUrl(p.media?.photos?.[0]?.url);
             return (
               <div
                 key={p.code}

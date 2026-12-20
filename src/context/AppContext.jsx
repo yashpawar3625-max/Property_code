@@ -21,6 +21,27 @@ export function AppProvider({ children }) {
   const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
   const [syncError, setSyncError] = useState('');
   const [toasts, setToasts] = useState([]);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('propcode_theme_v1') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  useEffect(() => {
+    const isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      localStorage.setItem('propcode_theme_v1', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const storageMode = isSupabaseConfigured ? 'supabase' : 'local';
 
@@ -555,6 +576,8 @@ export function AppProvider({ children }) {
     isLoading,
     syncError,
     refreshFromCloud,
+    theme,
+    toggleTheme,
     stats,
     knownLocalities,
     route,

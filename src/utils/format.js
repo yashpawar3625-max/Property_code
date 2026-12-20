@@ -186,6 +186,27 @@ export async function copyToClipboard(text) {
   }
 }
 
+export function normalizeImageUrl(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url || url.startsWith('data:')) return url;
+
+  // Auto-convert Google Drive share links into direct embeddable thumbnail URLs
+  // Supports:
+  // - https://drive.google.com/file/d/FILE_ID/view?...
+  // - https://drive.google.com/open?id=FILE_ID
+  // - https://drive.google.com/uc?id=FILE_ID or ?export=view&id=FILE_ID
+  const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+  if (fileMatch) {
+    return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1200`;
+  }
+  const idMatch = url.match(/drive\.google\.com\/(?:open|uc)\?[^#]*[?&]?id=([a-zA-Z0-9_-]+)/i);
+  if (idMatch) {
+    return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1200`;
+  }
+
+  return url;
+}
+
 export function sanitizeTelHref(phone) {
   if (!phone) return '';
   const cleaned = String(phone).replace(/[^+\d]/g, '');
@@ -219,6 +240,130 @@ export function compressImageFile(file, { maxWidth = 900, quality = 0.72 } = {})
     };
     reader.readAsDataURL(file);
   });
+}
+
+export function buildWhatsAppPropertyMessage(property, options = {}) {
+  if (!property) return '';
+  const { includeAmenities = true, includeMediaLinks = false, agencyName = '' } = options;
+  const d = property.details || {};
+  const loc = property.location || {};
+  const fin = property.financials || {};
+  const isSale = property.category === 'Sale';
+
+  const lines = [];
+
+  // Header (no website link, no owner info)
+  lines.push(`🏡 *${property.title || property.propertyType || 'Property Details'}*`);
+  const tagParts = [
+    `Code: *${property.code}*`,
+    property.category === 'Sale' ? 'For Sale' : 'For Rent',
+    property.status && property.status !== 'Available' ? property.status : null,
+  ].filter(Boolean);
+  lines.push(tagParts.join(' • '));
+  lines.push('');
+
+  // Price / Financials
+  lines.push(`💰 *${isSale ? 'Price' : 'Rent'}:* ${formatPropertyPrice(property)}`);
+  if (isSale) {
+    const extra = [];
+    if (Number(fin.pricePerSqFt) > 0) {
+      extra.push(`${formatCurrency(fin.pricePerSqFt)}/sq.ft.`);
+    }
+    if (fin.negotiable) {
+      extra.push(`Negotiable: ${fin.negotiable}`);
+    }
+    if (extra.length) lines.push(`   ${extra.join(' • ')}`);
+  } else {
+    const rentExtra = [];
+    if (Number(fin.securityDeposit) > 0) {
+      rentExtra.push(`Deposit: ${formatCurrency(fin.securityDeposit)}`);
+    }
+    if (Number(fin.maintenanceCharges) > 0) {
+      rentExtra.push(`Maintenance: ${formatCurrency(fin.maintenanceCharges)}/mo`);
+    }
+    if (fin.negotiable) {
+      rentExtra.push(`Negotiable: ${fin.negotiable}`);
+    }
+    if (rentExtra.length) lines.push(`   ${rentExtra.join(' • ')}`);
+  }
+
+  // Location (public area/locality/city/landmark only — no owner details)
+  const locParts = [loc.locality, loc.area, loc.city].filter(Boolean);
+  if (locParts.length) {
+    lines.push('');
+    lines.push(`📍 *Location:* ${locParts.join(', ')}`);
+    if (loc.landmark) lines.push(`   Landmark: ${loc.landmark}`);
+  }
+
+  // Specifications
+  const specs = [];
+  if (property.propertyType) specs.push(`• Type: ${property.propertyType}`);
+  if (d.configuration) specs.push(`• Config: ${d.configuration}`);
+  if (Number(d.carpetArea) > 0) specs.push(`• Carpet Area: ${Number(d.carpetArea).toLocaleString('en-IN')} sq.ft.`);
+  if (Number(d.builtUpArea) > 0) specs.push(`• Built-up Area: ${Number(d.builtUpArea).toLocaleString('en-IN')} sq.ft.`);
+  if (Number(d.plotArea) > 0) specs.push(`• Plot Area: ${Number(d.plotArea).toLocaleString('en-IN')} sq.ft.`);
+  if (d.floor && d.totalFloors) specs.push(`• Floor: ${d.floor} of ${d.totalFloors}`);
+  else if (d.floor) specs.push(`• Floor: ${d.floor}`);
+  else if (d.totalFloors) specs.push(`• Total Floors: ${d.totalFloors}`);
+  if (d.flatsPerFloor !== '' && d.flatsPerFloor !== undefined && d.flatsPerFloor !== null) {
+    specs.push(`• Flats per Floor: ${d.flatsPerFloor}`);
+  }
+  if (d.furnishingStatus) specs.push(`• Furnishing: ${d.furnishingStatus}`);
+  if (d.ageOfProperty) specs.push(`• Property Age: ${d.ageOfProperty}`);
+  if (d.facing) specs.push(`• Facing: ${d.facing}`);
+  if (d.parking) specs.push(`• Parking: ${d.parking}`);
+  if (Number(d.bathrooms) > 0) specs.push(`• Bathrooms: ${d.bathrooms}`);
+  if (Number(d.balconies) > 0) specs.push(`• Balconies: ${d.balconies}`);
+
+  if (specs.length) {
+    lines.push('');
+    lines.push('📋 *Property Details:*');
+    lines.push(...specs);
+  }
+
+  // Amenities
+  if (includeAmenities && Array.isArray(d.amenities) && d.amenities.length > 0) {
+    lines.push('');
+    lines.push(`✨ *Amenities:* ${d.amenities.join(', ')}`);
+  }
+
+  // Optional media links (Drive / Video / PDF / Reel — never includes website URL)
+  if (includeMediaLinks && property.media) {
+    const mediaLines = [];
+    const reel = sanitizeExternalUrl(property.media.instagramReelUrl);
+    if (reel) mediaLines.push(`• Reel: ${reel}`);
+    for (const v of property.media.videos || []) {
+      const u = sanitizeExternalUrl(v?.url);
+      if (u) mediaLines.push(`• Video (${v.label || 'Tour'}): ${u}`);
+    }
+    for (const fp of property.media.floorPlans || []) {
+      const u = sanitizeExternalUrl(fp?.url);
+      if (u) mediaLines.push(`• Floor Plan (${fp.label || 'Plan'}): ${u}`);
+    }
+    for (const doc of property.media.documents || []) {
+      const u = sanitizeExternalUrl(doc?.url);
+      if (u) mediaLines.push(`• Document (${doc.label || 'PDF'}): ${u}`);
+    }
+    if (mediaLines.length > 0) {
+      lines.push('');
+      lines.push('📎 *Photos / Videos / PDFs:*');
+      lines.push(...mediaLines);
+    }
+  }
+
+  if (agencyName) {
+    lines.push('');
+    lines.push(`_${agencyName}_`);
+  }
+
+  lines.push('');
+  lines.push('Reply to this message to schedule a visit!');
+
+  return lines.join('\n');
+}
+
+export function buildWhatsAppShareUrl(message) {
+  return `https://wa.me/?text=${encodeURIComponent(message || '')}`;
 }
 
 export function escapeCsvCell(val) {

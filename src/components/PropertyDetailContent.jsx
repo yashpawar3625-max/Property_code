@@ -25,6 +25,7 @@ import {
   ChevronLeft,
   ChevronRight,
   IndianRupee,
+  MessageCircle,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PROPERTY_STATUSES } from '../constants';
@@ -32,6 +33,7 @@ import { CodeBadge, CategoryBadge, StatusBadge } from './Badges';
 import PropertyPlaceholder from './PropertyPlaceholder';
 import RecommendationCard from './RecommendationCard';
 import ConfirmModal from './ConfirmModal';
+import PropertyShareModal from './PropertyShareModal';
 import { findSimilarProperties } from '../services/matching';
 import {
   buildGoogleMapsUrl,
@@ -40,6 +42,7 @@ import {
   formatDate,
   formatPropertyPrice,
   getAreaLabel,
+  normalizeImageUrl,
   sanitizeExternalUrl,
   sanitizeTelHref,
 } from '../utils/format';
@@ -56,12 +59,16 @@ export default function PropertyDetailContent({ property, onSelectAlternative, s
 
   const [copiedKey, setCopiedKey] = useState(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [includeOwnerOnPrint, setIncludeOwnerOnPrint] = useState(
     settings.showPrintOwnerDefault ?? true
   );
   const [lightboxIdx, setLightboxIdx] = useState(null);
 
-  const photos = property?.media?.photos || [];
+  const photos = (property?.media?.photos || []).map((p) => ({
+    ...p,
+    url: normalizeImageUrl(p.url),
+  }));
   const mapsUrl = buildGoogleMapsUrl(property);
   const reelUrl = sanitizeExternalUrl(property?.media?.instagramReelUrl);
 
@@ -220,6 +227,14 @@ export default function PropertyDetailContent({ property, onSelectAlternative, s
                 Call Owner
               </a>
             )}
+            <button
+              type="button"
+              onClick={() => setShareModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 active:scale-95 transition-all shadow-xs"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              Share on WhatsApp
+            </button>
             {mapsUrl && (
               <a
                 href={mapsUrl}
@@ -705,6 +720,14 @@ export default function PropertyDetailContent({ property, onSelectAlternative, s
         variant="danger"
         onConfirm={handleDelete}
         onCancel={() => setConfirmDeleteOpen(false)}
+      />
+
+      <PropertyShareModal
+        open={shareModalOpen}
+        property={property}
+        agencyName={settings.agencyName}
+        onClose={() => setShareModalOpen(false)}
+        onNotify={notify}
       />
     </div>
   );
