@@ -339,6 +339,9 @@ export default function PropertyDetailContent({ property, onSelectAlternative, s
                   }
                   icon={Layers}
                 />
+                {d.flatsPerFloor !== '' && d.flatsPerFloor !== undefined && d.flatsPerFloor !== null && (
+                  <SpecTile label="Flats per Floor" value={String(d.flatsPerFloor)} icon={Building2} />
+                )}
                 <SpecTile label="Furnishing" value={d.furnishingStatus || '—'} />
                 <SpecTile label="Property Age" value={d.ageOfProperty || '—'} />
                 <SpecTile label="Facing" value={d.facing || '—'} icon={Compass} />

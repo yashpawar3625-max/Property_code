@@ -41,6 +41,7 @@ function createEmptyForm(defaultCity = 'Nashik') {
       plotArea: '',
       floor: '',
       totalFloors: '',
+      flatsPerFloor: '',
       furnishingStatus: 'Semi-Furnished',
       ageOfProperty: '',
       facing: '',
@@ -120,6 +121,7 @@ export default function PropertyFormPage({ editCode = null }) {
           plotArea: existing.details?.plotArea || '',
           floor: existing.details?.floor || '',
           totalFloors: existing.details?.totalFloors || '',
+          flatsPerFloor: existing.details?.flatsPerFloor || '',
           furnishingStatus: existing.details?.furnishingStatus || 'Unfurnished',
           ageOfProperty: existing.details?.ageOfProperty || '',
           facing: existing.details?.facing || '',
@@ -585,6 +587,18 @@ export default function PropertyFormPage({ editCode = null }) {
               value={form.details.totalFloors}
               onChange={(e) => setNested('details', 'totalFloors', e.target.value)}
               placeholder="e.g., 9"
+              className={inputCls}
+            />
+          </Field>
+
+          <Field label="No. of Flats per Floor">
+            <input
+              type="number"
+              min="0"
+              inputMode="numeric"
+              value={form.details.flatsPerFloor}
+              onChange={(e) => setNested('details', 'flatsPerFloor', e.target.value)}
+              placeholder="e.g., 4"
               className={inputCls}
             />
           </Field>

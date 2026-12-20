@@ -206,6 +206,7 @@ export const storageService = {
           plotArea: 0,
           floor: '',
           totalFloors: '',
+          flatsPerFloor: '',
           furnishingStatus: 'Unfurnished',
           ageOfProperty: '',
           facing: '',
