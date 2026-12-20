@@ -137,7 +137,7 @@ export default function DashboardPage() {
       )}
 
       {/* Hero Quick Property Lookup */}
-      <section className="rounded-2xl bg-slate-900 text-white p-6 sm:p-8 shadow-sm">
+      <section className="rounded-2xl bg-slate-900 text-white p-4 sm:p-8 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-300 uppercase tracking-wider">
@@ -152,43 +152,43 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => navigate('/add')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 text-slate-950 font-bold text-sm hover:bg-teal-400 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs sm:text-sm hover:bg-teal-400 transition-colors"
             >
-              <PlusCircle className="w-4 h-4" />
-              Quick Add Property
+              <PlusCircle className="w-4 h-4 shrink-0" />
+              Quick Add
             </button>
             <button
               type="button"
               onClick={() => navigate('/client-match')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold text-sm hover:bg-slate-700 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold text-xs sm:text-sm hover:bg-slate-700 transition-colors"
             >
-              <Sparkles className="w-4 h-4 text-teal-300" />
+              <Sparkles className="w-4 h-4 text-teal-300 shrink-0" />
               Find for Client
             </button>
           </div>
         </div>
 
         {/* Search Input */}
-        <form onSubmit={handleQuickSearch} className="mt-6 flex flex-col sm:flex-row gap-2.5">
+        <form onSubmit={handleQuickSearch} className="mt-5 sm:mt-6 flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-5 h-5 text-slate-400 absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={quickCode}
               onChange={(e) => setQuickCode(e.target.value)}
               placeholder="Enter Property Code (e.g., S001, R001)..."
-              className="w-full h-13 pl-12 pr-4 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 font-mono text-base font-semibold tracking-wide focus:outline-none focus:ring-3 focus:ring-teal-400/50"
+              className="w-full h-12 sm:h-13 pl-11 sm:pl-12 pr-4 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 font-mono text-base font-semibold tracking-wide focus:outline-none focus:ring-3 focus:ring-teal-400/50"
               autoComplete="off"
               spellCheck="false"
             />
           </div>
           <button
             type="submit"
-            className="h-13 px-6 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors shrink-0"
+            className="h-12 sm:h-13 px-6 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors shrink-0 active:scale-[0.98]"
           >
             Search Code
             <ArrowRight className="w-4 h-4" />

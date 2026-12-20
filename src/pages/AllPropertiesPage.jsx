@@ -46,7 +46,10 @@ export default function AllPropertiesPage() {
   const [typeFilter, setTypeFilter] = useState('All');
   const [locationFilter, setLocationFilter] = useState('All');
   const [sortBy, setSortBy] = useState('recent');
-  const [viewMode, setViewMode] = useState(settings.defaultViewMode || 'table');
+  const [viewMode, setViewMode] = useState(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return 'card';
+    return settings.defaultViewMode || 'table';
+  });
   const [copiedCode, setCopiedCode] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 

@@ -214,7 +214,7 @@ export default function PropertyDetailContent({ property, onSelectAlternative, s
             {owner.phone && (
               <a
                 href={sanitizeTelHref(owner.phone)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 active:scale-95 transition-all"
               >
                 <Phone className="w-3.5 h-3.5" />
                 Call Owner

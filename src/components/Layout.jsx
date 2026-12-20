@@ -23,6 +23,14 @@ const NAV_ITEMS = [
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
 
+const MOBILE_TABS = [
+  { path: '/', label: 'Home', icon: LayoutDashboard },
+  { path: '/search', label: 'Search', icon: Search },
+  { path: '/add', label: 'Add', icon: PlusCircle, primary: true },
+  { path: '/properties', label: 'List', icon: Building2 },
+  { path: '/client-match', label: 'Match', icon: Sparkles },
+];
+
 export default function Layout({ children }) {
   const { route, navigate, settings, stats, storageMode, isLoading, syncError } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -200,28 +208,92 @@ export default function Layout({ children }) {
               </span>
             </button>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold ${
+                storageMode === 'supabase'
+                  ? syncError
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-slate-100 text-slate-600 border border-slate-200'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  storageMode === 'supabase'
+                    ? syncError
+                      ? 'bg-rose-500'
+                      : isLoading
+                        ? 'bg-amber-500 animate-pulse'
+                        : 'bg-emerald-500'
+                    : 'bg-slate-400'
+                }`}
+              />
+              {storageMode === 'supabase' ? (syncError ? 'Offline' : 'Live') : 'Local'}
+            </span>
             <button
               onClick={() => handleNav('/search')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 active:scale-95 transition"
             >
               <Search className="w-3.5 h-3.5" />
               Code
-            </button>
-            <button
-              onClick={() => handleNav('/add')}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
-              aria-label="Add property"
-            >
-              <PlusCircle className="w-4 h-4" />
             </button>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 print-shell">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 pb-24 lg:pb-8 print-shell">
           {children}
         </main>
+
+        {/* Mobile bottom navigation bar */}
+        <nav
+          className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 pb-safe shadow-[0_-2px_10px_rgba(15,23,42,0.06)]"
+          aria-label="Mobile quick navigation"
+        >
+          <div className="grid grid-cols-5 h-16 items-center px-1">
+            {MOBILE_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active = isActive(tab.path);
+              if (tab.primary) {
+                return (
+                  <button
+                    key={tab.path}
+                    onClick={() => handleNav(tab.path)}
+                    className="flex flex-col items-center justify-center gap-0.5 active:scale-95 transition"
+                  >
+                    <span
+                      className={`w-10 h-10 -mt-3 rounded-2xl flex items-center justify-center shadow-md transition-colors ${
+                        active
+                          ? 'bg-teal-600 text-white ring-2 ring-teal-200'
+                          : 'bg-slate-900 text-teal-400'
+                      }`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-700">
+                      {tab.label}
+                    </span>
+                  </button>
+                );
+              }
+              return (
+                <button
+                  key={tab.path}
+                  onClick={() => handleNav(tab.path)}
+                  className={`flex flex-col items-center justify-center gap-1 py-1 rounded-xl active:scale-95 transition ${
+                    active ? 'text-teal-700' : 'text-slate-500'
+                  }`}
+                >
+                  <Icon className={`w-5 h-5 ${active ? 'text-teal-600' : 'text-slate-400'}`} />
+                  <span className={`text-[10px] font-semibold ${active ? 'text-teal-700' : 'text-slate-500'}`}>
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       </div>
     </div>
   );
