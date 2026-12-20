@@ -327,11 +327,16 @@ export function buildWhatsAppPropertyMessage(property, options = {}) {
     lines.push(`✨ *Amenities:* ${d.amenities.join(', ')}`);
   }
 
-  // Optional media links (Drive / Video / PDF / Reel — never includes website URL)
+  // Always include Instagram video / Reel link when present
+  const reelUrl = sanitizeExternalUrl(property.media?.instagramReelUrl);
+  if (reelUrl) {
+    lines.push('');
+    lines.push(`🎥 *Instagram Video:* ${reelUrl}`);
+  }
+
+  // Optional extra media links (Drive / Video / PDF — never includes website URL)
   if (includeMediaLinks && property.media) {
     const mediaLines = [];
-    const reel = sanitizeExternalUrl(property.media.instagramReelUrl);
-    if (reel) mediaLines.push(`• Reel: ${reel}`);
     for (const v of property.media.videos || []) {
       const u = sanitizeExternalUrl(v?.url);
       if (u) mediaLines.push(`• Video (${v.label || 'Tour'}): ${u}`);
@@ -346,7 +351,7 @@ export function buildWhatsAppPropertyMessage(property, options = {}) {
     }
     if (mediaLines.length > 0) {
       lines.push('');
-      lines.push('📎 *Photos / Videos / PDFs:*');
+      lines.push('📎 *More Videos / Floor Plans / PDFs:*');
       lines.push(...mediaLines);
     }
   }

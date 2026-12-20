@@ -78,6 +78,7 @@ export default function PropertyShareModal({ open, property, agencyName, onClose
   const documents = media.documents || [];
   const reelUrl = sanitizeExternalUrl(media.instagramReelUrl);
   const hasAnyMediaLinks = Boolean(reelUrl || videos.length || floorPlans.length || documents.length);
+  const hasExtraMediaLinks = Boolean(videos.length || floorPlans.length || documents.length);
 
   const locLine = [loc.locality, loc.area, loc.city].filter(Boolean).join(', ');
   const amenitiesList = Array.isArray(d.amenities) ? d.amenities : [];
@@ -274,9 +275,8 @@ export default function PropertyShareModal({ open, property, agencyName, onClose
                     key={p.id || idx}
                     type="button"
                     onClick={() => setPhotoIdx(idx)}
-                    className={`relative w-14 h-10 rounded-lg overflow-hidden shrink-0 border-2 transition ${
-                      idx === photoIdx ? 'border-teal-500 ring-1 ring-teal-300' : 'border-transparent opacity-70 hover:opacity-100'
-                    }`}
+                    className={`relative w-14 h-10 rounded-lg overflow-hidden shrink-0 border-2 transition ${idx === photoIdx ? 'border-teal-500 ring-1 ring-teal-300' : 'border-transparent opacity-70 hover:opacity-100'
+                      }`}
                   >
                     <img src={p.url} alt={p.caption || `Photo ${idx + 1}`} className="w-full h-full object-cover" />
                   </button>
@@ -468,7 +468,7 @@ export default function PropertyShareModal({ open, property, agencyName, onClose
                     Include amenities
                   </label>
                 )}
-                {hasAnyMediaLinks && (
+                {hasExtraMediaLinks && (
                   <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -476,7 +476,7 @@ export default function PropertyShareModal({ open, property, agencyName, onClose
                       onChange={(e) => setIncludeMediaLinks(e.target.checked)}
                       className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
                     />
-                    Include Drive/video links
+                    Include Drive/PDF links
                   </label>
                 )}
               </div>
